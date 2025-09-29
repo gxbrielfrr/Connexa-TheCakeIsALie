@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Connexa</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <main class="cadastro-main">
+        <section class="cadastro-section" aria-labelledby="cadastro-titulo">
+            <h2 id="cadastro-titulo">Cadastro de Aluno</h2>
+            <form id="form-cadastro" novalidate>
+                <label for="email">Email institucional</label>
+                <input type="email" id="email" name="email" placeholder="nome@fatec.sp.gov.br" required aria-describedby="email-erro">
+                <span id="email-erro" class="erro-msg" aria-live="polite"></span>
+
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" placeholder="Senha" required aria-describedby="senha-erro">
+                <span id="senha-erro" class="erro-msg" aria-live="polite"></span>
+
+                <button type="submit" id="btn-cadastrar">
+                    <span id="btn-texto">Cadastrar</span>
+                    <span id="btn-loading" class="loading" aria-hidden="true" hidden></span>
+                </button>
+                <div id="cadastro-sucesso" class="sucesso-msg" aria-live="polite"></div>
+                <div id="cadastro-erro" class="erro-msg" aria-live="polite"></div>
+            </form>
+        </section>
+    </main>
+    <script>
+    // Validações
+    function validarEmail(email) {
+        return /@fatec\.sp\.gov\.br$/.test(email);
+    }
+    function validarSenha(senha) {
+        return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(senha);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('form-cadastro');
+        const emailInput = document.getElementById('email');
+        const senhaInput = document.getElementById('senha');
+        const emailErro = document.getElementById('email-erro');
+        const senhaErro = document.getElementById('senha-erro');
+        const btnCadastrar = document.getElementById('btn-cadastrar');
+        const btnTexto = document.getElementById('btn-texto');
+        const btnLoading = document.getElementById('btn-loading');
+        const sucessoMsg = document.getElementById('cadastro-sucesso');
+        const erroMsg = document.getElementById('cadastro-erro');
+
+        function mostrarErro(input, span, mensagem) {
+            input.setAttribute('aria-invalid', 'true');
+            span.textContent = mensagem;
+        }
+        function limparErro(input, span) {
+            input.removeAttribute('aria-invalid');
+            span.textContent = '';
+        }
+
+        emailInput.addEventListener('input', function() {
+            if (!validarEmail(emailInput.value)) {
+                mostrarErro(emailInput, emailErro, 'Use um email institucional @fatec.sp.gov.br');
+            } else {
+                limparErro(emailInput, emailErro);
+            }
+        });
+
+        senhaInput.addEventListener('input', function() {
+            if (!validarSenha(senhaInput.value)) {
+                mostrarErro(senhaInput, senhaErro, 'Mín. 8 caracteres, com maiúscula, minúscula e número.');
+            } else {
+                limparErro(senhaInput, senhaErro);
+            }
+        });
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            sucessoMsg.textContent = '';
+            erroMsg.textContent = '';
+
+            // Validação final antes do envio
+            let valido = true;
+            if (!validarEmail(emailInput.value)) {
+                mostrarErro(emailInput, emailErro, 'Use um email institucional @fatec.sp.gov.br');
+                valido = false;
+            }
+            if (!validarSenha(senhaInput.value)) {
+                mostrarErro(senhaInput, senhaErro, 'Mín. 8 caracteres, com maiúscula, minúscula e número.');
+                valido = false;
+            }
+            if (!valido) return;
+
+            // Feedback visual de envio
+            btnCadastrar.disabled = true;
+            btnTexto.textContent = 'Enviando...';
+            btnLoading.hidden = false;
+
+            try {
+                const res = await fetch('http://localhost:3000/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: emailInput.value,
+                        password: senhaInput.value
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    sucessoMsg.textContent = data.message;
+                    erroMsg.textContent = '';
+                    form.reset();
+                } else {
+                    erroMsg.textContent = data.error || 'Erro desconhecido.';
+                    sucessoMsg.textContent = '';
+                }
+            } catch (err) {
+                erroMsg.textContent = 'Erro de conexão com o servidor.';
+                sucessoMsg.textContent = '';
+            } finally {
+                btnCadastrar.disabled = false;
+                btnTexto.textContent = 'Cadastrar';
+                btnLoading.hidden = true;
+            }
+        });
+    });
+    </script>
+</body>
+</html>

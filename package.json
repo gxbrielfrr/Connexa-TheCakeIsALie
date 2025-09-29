@@ -1,0 +1,22 @@
+{
+  "name": "connexa",
+  "version": "1.0.0",
+  "description": "Connexa is a virtual environment for students to connect and communicate.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "build": "echo 'Build script for frontend goes here'",
+    "test": "echo 'Test script goes here'"
+  },
+  "dependencies": {
+    "express": "^4.17.1",
+    "sqlite3": "^5.0.2",
+    "socket.io": "^4.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.7"
+  },
+  "author": "Your Name",
+  "license": "MIT"
+}

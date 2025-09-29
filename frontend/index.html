@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexa - Ambiente Virtual de Conexão</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <h1 class="logo">Connexa</h1>
+            <nav>
+                <ul class="nav-list">
+                    <li><a href="#notificacoes">Notificações</a></li>
+                    <li><a href="#grupos">Grupos de Estudo</a></li>
+                    <li><a href="#comunicacao">Comunicação</a></li>
+                </ul>
+            </nav>
+            <div id="user-info" class="user-info" style="display:none">
+                <span class="user-icon" aria-label="Usuário logado">
+                    <svg width="24" height="24" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="#1976d2"/><path d="M4 20c0-2.21 3.58-4 8-4s8 1.79 8 4" fill="#1976d2"/></svg>
+                </span>
+                <span id="user-email" class="user-email"></span>
+                <button id="logout-btn" class="logout-btn" title="Sair">Sair</button>
+            </div>
+            <a href="cadastro.html" class="btn-cadastro" id="btn-cadastro">Cadastre-se</a>
+        </div>
+    </header>
+    <main class="home-main home-main-grid">
+        <section class="hero hero-side">
+            <div class="hero-content">
+                <h2>Bem-vindo ao <span class="highlight">Connexa</span></h2>
+                <p>O ambiente virtual para conectar estudantes, criar grupos de estudo e compartilhar conhecimento em tempo real.</p>
+                <img class="hero-img" src="https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=600&q=80" alt="Estudantes conectados" />
+            </div>
+        </section>
+        <aside class="cadastro-aside">
+            <section class="cadastro-section" aria-labelledby="cadastro-titulo">
+                <div class="tabs-cadastro-login">
+                    <button id="tab-cadastro" class="tab-btn active" type="button">Cadastrar</button>
+                    <button id="tab-login" class="tab-btn" type="button">Entrar</button>
+                </div>
+                <div id="form-cadastro-container">
+                    <h2 id="cadastro-titulo">Cadastro de Aluno</h2>
+                    <form id="form-cadastro" novalidate>
+                        <label for="email">Email institucional</label>
+                        <input type="email" id="email" name="email" placeholder="nome@fatec.sp.gov.br" required aria-describedby="email-erro">
+                        <span id="email-erro" class="erro-msg" aria-live="polite"></span>
+
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" name="senha" placeholder="Senha" required aria-describedby="senha-erro">
+                        <span id="senha-erro" class="erro-msg" aria-live="polite"></span>
+
+                        <button type="submit" id="btn-cadastrar">
+                            <span id="btn-texto">Cadastrar</span>
+                        </button>
+                        <div id="cadastro-sucesso" class="sucesso-msg" aria-live="polite"></div>
+                        <div id="cadastro-erro" class="erro-msg" aria-live="polite"></div>
+                    </form>
+                </div>
+                <div id="form-login-container" style="display:none">
+                    <h2 id="login-titulo">Entrar na Plataforma</h2>
+                    <form id="form-login" novalidate>
+                        <label for="login-email">Email institucional</label>
+                        <input type="email" id="login-email" name="login-email" placeholder="nome@fatec.sp.gov.br" required aria-describedby="login-email-erro">
+                        <span id="login-email-erro" class="erro-msg" aria-live="polite"></span>
+
+                        <label for="login-senha">Senha</label>
+                        <input type="password" id="login-senha" name="login-senha" placeholder="Senha" required aria-describedby="login-senha-erro">
+                        <span id="login-senha-erro" class="erro-msg" aria-live="polite"></span>
+
+                        <button type="submit" id="btn-login">
+                            <span id="btn-login-texto">Entrar</span>
+                        </button>
+                        <div id="login-sucesso" class="sucesso-msg" aria-live="polite"></div>
+                        <div id="login-erro" class="erro-msg" aria-live="polite"></div>
+                    </form>
+                </div>
+            </section>
+        </aside>
+
+    </main>
+    <footer class="main-footer">
+        <p>&copy; 2023 Connexa. Todos os direitos reservados.</p>
+    </footer>
+    <script src="js/scripts.js"></script>
+    <script>
+    // Simulação de autenticação simples usando localStorage
+    function isLoggedIn() {
+        return !!localStorage.getItem('userEmail');
+    }
+    function getUserEmail() {
+        return localStorage.getItem('userEmail') || '';
+    }
+    function setLoggedIn(email) {
+        localStorage.setItem('userEmail', email);
+    }
+    function logout() {
+        localStorage.removeItem('userEmail');
+        location.reload();
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        const userInfo = document.getElementById('user-info');
+        const userEmail = document.getElementById('user-email');
+        const btnCadastro = document.getElementById('btn-cadastro');
+        const logoutBtn = document.getElementById('logout-btn');
+        if (isLoggedIn()) {
+            userInfo.style.display = 'flex';
+            userEmail.textContent = getUserEmail();
+            if (btnCadastro) btnCadastro.style.display = 'none';
+        } else {
+            userInfo.style.display = 'none';
+            if (btnCadastro) btnCadastro.style.display = '';
+        }
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', logout);
+        }
+    });
+    </script>
+</body>
+</html>
